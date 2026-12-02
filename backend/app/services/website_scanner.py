@@ -24,6 +24,26 @@ CONTROL_WEIGHTS = {
 }
 
 
+def cookie_attribute_names(cookie_header: str) -> set[str]:
+    """
+    Return Set-Cookie attribute names only.
+
+    The first semicolon-separated segment is the cookie name/value pair and must
+    not be treated as an attribute. Matching the substring "secure" inside a
+    cookie name, value, or Path (for example "insecure-token" or "/secure")
+    would otherwise count as the Secure flag.
+    """
+    parts = [part.strip() for part in (cookie_header or "").split(";")]
+    names: set[str] = set()
+    for part in parts[1:]:
+        if not part:
+            continue
+        name = part.split("=", 1)[0].strip().lower()
+        if name:
+            names.add(name)
+    return names
+
+
 def evaluate_security_headers_and_score(
     final_url: str,
     status_code: int,
@@ -282,14 +302,14 @@ def evaluate_security_headers_and_score(
     else:
         insecure_cookies = []
         for cookie_str in raw_cookies:
-            c_lower = cookie_str.lower()
-            name = cookie_str.split("=")[0].strip()
+            name = cookie_str.split("=", 1)[0].strip() or "(unnamed)"
+            attributes = cookie_attribute_names(cookie_str)
             missing = []
-            if "secure" not in c_lower:
+            if "secure" not in attributes:
                 missing.append("Secure")
-            if "httponly" not in c_lower:
+            if "httponly" not in attributes:
                 missing.append("HttpOnly")
-            if "samesite" not in c_lower:
+            if "samesite" not in attributes:
                 missing.append("SameSite")
             if missing:
                 insecure_cookies.append(f"'{name}' missing [{', '.join(missing)}]")

@@ -134,3 +134,40 @@ def test_insecure_cookie_attributes_penalized():
     assert ck_check["status"] == "WARNING"
     assert ck_check["points_earned"] == 6
     assert ck_check["points_deducted"] == 6
+
+
+def test_cookie_text_containing_secure_is_not_a_secure_flag():
+    """A value or path that merely contains the letters 'secure' is not the Secure attribute."""
+    headers = {
+        "content-security-policy": "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "server": "cloudflare",
+    }
+    missing_secure = ["session=insecure-token; HttpOnly; SameSite=Lax; Path=/secure"]
+    flagged = evaluate_security_headers_and_score(
+        final_url="https://example.com",
+        status_code=200,
+        headers=headers,
+        redirect_chain=[],
+        raw_cookies=missing_secure,
+    )
+    ck_check = next(r for r in flagged["results"] if r["control_id"] == "MYX-CTRL-COOKIE-04")
+    assert ck_check["status"] == "WARNING"
+    assert ck_check["points_earned"] == 6
+    assert "Secure" in ck_check["actual_header_observed"]
+
+    present_secure = ["session=insecure-token; Secure; HttpOnly; SameSite=Lax; Path=/secure"]
+    passed = evaluate_security_headers_and_score(
+        final_url="https://example.com",
+        status_code=200,
+        headers=headers,
+        redirect_chain=[],
+        raw_cookies=present_secure,
+    )
+    passed_check = next(r for r in passed["results"] if r["control_id"] == "MYX-CTRL-COOKIE-04")
+    assert passed_check["status"] == "PASS"
+    assert passed_check["points_earned"] == 12
