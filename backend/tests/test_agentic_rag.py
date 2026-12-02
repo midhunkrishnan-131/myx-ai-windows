@@ -116,6 +116,13 @@ def test_conversation_memory_followup_rewriting():
     rewritten = mem.rewrite_query_with_context("org-1", "sess-1", "Explain it simply")
     assert "regarding: What is SQL injection?" in rewritten
 
+    # A new short question must not be glued onto the previous subject.
+    fresh = mem.rewrite_query_with_context("org-1", "sess-1", "What is XSS?")
+    assert fresh == "What is XSS?"
+
+    pointed = mem.rewrite_query_with_context("org-1", "sess-1", "Fix that")
+    assert "regarding: What is SQL injection?" in pointed
+
 
 def test_beginner_and_technical_report_explanations():
     """Rule: 6-part finding explanation must support both Beginner and Technical modes."""

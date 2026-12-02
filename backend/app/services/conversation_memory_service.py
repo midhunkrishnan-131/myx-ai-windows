@@ -71,14 +71,20 @@ class ConversationMemoryManager:
         if not history:
             return clean_q
 
-        # Identify follow-up patterns
+        # Identify follow-up patterns. A short new question such as "What is XSS?"
+        # must stay intact; only explicit follow-up phrases, or a short utterance
+        # that refers back ("fix that", "why this"), should be rewritten.
         follow_up_triggers = [
             "explain it", "explain that", "how do i fix it", "how do i fix that",
             "more detail", "elaborate", "what about the other one", "show steps",
             "in simple terms", "simply", "why does that happen"
         ]
-
-        is_follow_up = any(trig in clean_q.lower() for trig in follow_up_triggers) or len(clean_q.split()) <= 4
+        reference_tokens = {"it", "that", "this", "those", "them", "these"}
+        lowered = clean_q.lower()
+        tokens = [token.strip("?.!,;:\"'`") for token in lowered.split() if token.strip("?.!,;:\"'`")]
+        is_follow_up = any(trig in lowered for trig in follow_up_triggers) or (
+            len(tokens) <= 4 and any(token in reference_tokens for token in tokens)
+        )
 
         if is_follow_up:
             # Find the most recent assistant or user topic
