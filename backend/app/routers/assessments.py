@@ -80,10 +80,54 @@ class RunWebsiteRequest(BaseModel):
 
 class NetworkScanRequest(BaseModel):
     target: Optional[str] = Field(None, description="Host or IP to scan")
+    targetHost: Optional[str] = Field(None, description="Host sent by the assessment UI")
     target_id: Optional[str] = Field(None, description="Registered target ID")
     profile: Optional[str] = Field("WINDOWS_ENTERPRISE", description="Scan profile")
     customPorts: Optional[str] = Field(None, description="Optional custom comma-separated ports")
     actorEmail: Optional[str] = Field("midhun.krishnan@myx-security.io", description="Operator email")
+
+
+# Same bounded profiles the integrated server and the Network Assessment page use.
+QUICK_WEB_PORTS = [22, 53, 80, 443, 8080, 8443]
+WINDOWS_ENTERPRISE_PORTS = [
+    21, 22, 53, 80, 88, 135, 139, 389, 443, 445, 593, 636, 3268, 3389, 5985, 5986, 8080, 8443,
+]
+
+
+def select_network_ports(profile: Optional[str], custom_ports: Optional[str]) -> List[int]:
+    """
+    Choose the TCP ports for a network assessment profile.
+
+    QUICK_WEB is the 6-port web/infra set. CUSTOM_BOUNDED uses the caller's
+    comma-separated list (1-65535, at most 100 unique ports). Anything else,
+    including WINDOWS_ENTERPRISE, uses the 18-port Windows enterprise set.
+    A custom list must not replace a named profile.
+    """
+    normalized = (profile or "WINDOWS_ENTERPRISE").strip().upper()
+    if normalized == "QUICK_WEB":
+        return list(QUICK_WEB_PORTS)
+    if normalized == "CUSTOM_BOUNDED":
+        parsed: List[int] = []
+        seen: set[int] = set()
+        for part in (custom_ports or "").split(","):
+            token = part.strip()
+            if not token.isdigit():
+                continue
+            port = int(token)
+            if port < 1 or port > 65535 or port in seen:
+                continue
+            seen.add(port)
+            parsed.append(port)
+            if len(parsed) >= 100:
+                break
+        if parsed:
+            return parsed
+    return list(WINDOWS_ENTERPRISE_PORTS)
+
+
+def network_scan_host(req: NetworkScanRequest) -> str:
+    """Host from either the UI field (targetHost) or the API field (target)."""
+    return (req.targetHost or req.target or "").strip()
 
 
 def execute_website_scan_core(
@@ -754,13 +798,8 @@ def execute_network_scan_core(
 
 @router.post("/network/scan")
 def scan_network_endpoint(req: NetworkScanRequest):
-    target = req.target or ""
-    ports = [21, 22, 23, 25, 53, 80, 88, 110, 135, 139, 143, 389, 443, 445, 593, 636, 1433, 1521, 3306, 3389, 5432, 8080, 8443]
-    if req.customPorts:
-        try:
-            ports = [int(p.strip()) for p in req.customPorts.split(",") if p.strip().isdigit()]
-        except Exception:
-            pass
+    target = network_scan_host(req)
+    ports = select_network_ports(req.profile, req.customPorts)
     res = execute_network_scan_core(target, ports, req.target_id, req.actorEmail or "midhun.krishnan@myx-security.io")
     if res.get("error"):
         return JSONResponse(status_code=res.get("status", 400), content=res)
@@ -769,17 +808,12 @@ def scan_network_endpoint(req: NetworkScanRequest):
 
 @router.post("/network/run")
 def run_network_endpoint(req: NetworkScanRequest):
-    target_host = req.target or ""
+    target_host = network_scan_host(req)
     if req.target_id:
         t = next((x for x in IN_MEMORY_TARGETS if x["id"] == req.target_id), None)
         if t:
             target_host = t["target_value"]
-    ports = [21, 22, 23, 25, 53, 80, 88, 110, 135, 139, 143, 389, 443, 445, 593, 636, 1433, 1521, 3306, 3389, 5432, 8080, 8443]
-    if req.customPorts:
-        try:
-            ports = [int(p.strip()) for p in req.customPorts.split(",") if p.strip().isdigit()]
-        except Exception:
-            pass
+    ports = select_network_ports(req.profile, req.customPorts)
     res = execute_network_scan_core(target_host, ports, req.target_id, req.actorEmail or "midhun.krishnan@myx-security.io")
     if res.get("error"):
         return JSONResponse(status_code=res.get("status", 400), content=res)
