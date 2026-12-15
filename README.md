@@ -70,6 +70,51 @@ The Settings page can point the UI at three transports: the integrated API on th
 
 PostgreSQL is optional. Gemini, Groq, VirusTotal, and Google Safe Browsing are optional.
 
+## Documentation map
+
+Guides at the repository root. Each description follows that file's title and opening.
+
+### Architecture
+
+| Guide | Description |
+| --- | --- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System architecture for the Windows edition: browser UI, read-only Windows agent, FastAPI backend, PostgreSQL 15+ persistence, and the outbound SSRF and DNS-rebinding protection flow. |
+| [AUTHENTICATION_ARCHITECTURE.md](AUTHENTICATION_ARCHITECTURE.md) | Server-side authentication and session architecture: client-side authority assumptions are removed, and the backend owns credentials, sessions, and authorization (CORS allowlist, session-bound CSRF, session checks, and role checks). |
+| [SESSION_STORAGE_ARCHITECTURE.md](SESSION_STORAGE_ARCHITECTURE.md) | Persistent session architecture that replaces an in-memory map: an in-memory cache, an atomic disk store at `backend/runtime/sessions.json`, and a SQLAlchemy `UserSession` table, so sessions survive restart and can be checked across processes. |
+| [API_INTEGRATION.md](API_INTEGRATION.md) | Frontend-to-backend REST contract: base URL from `VITE_API_BASE_URL` or `http://127.0.0.1:8000`, prefix `/api/v1`, `myx_session` cookie with credentials included, `X-CSRF-Token` on state-changing methods, and a service-to-endpoint map. |
+
+### Security
+
+| Guide | Description |
+| --- | --- |
+| [API_SECURITY_MATRIX.md](API_SECURITY_MATRIX.md) | API security matrix (revision 2.4.0-SEC, November 15, 2026) of each route's authentication, required roles, CSRF protection, rate limiting, and tenant isolation. |
+| [SECURITY_AUDIT.md](SECURITY_AUDIT.md) | Application security audit of the Node.js server, FastAPI service, client auth, and Git history, with critical and high findings, CWE and OWASP mappings, and remediation status. |
+| [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) | Remediation and hardening guide for those audit findings, starting with removal of the hardcoded administrator password and continuing through sessions, authorization, CSRF, and CORS. |
+| [CREDENTIAL_ROTATION_GUIDE.md](CREDENTIAL_ROTATION_GUIDE.md) | Password and API-key rotation guide: rotate a password through the API or the reset flow (sessions are invalidated) and regenerate Gemini, Groq, VirusTotal, Google Safe Browsing, and Resend keys. |
+| [GIT_HISTORY_CLEANUP.md](GIT_HISTORY_CLEANUP.md) | Git history cleanup plan, marked pending user approval: historical commits still contain user records, a local test database, and compiled Python artifacts, and the rewrite has not been run. |
+| [SECURITY_TEST_RESULTS.md](SECURITY_TEST_RESULTS.md) | Automated security test results from November 15, 2026 (Node.js and Python on Windows): 47 cases executed, 47 passed, 0 failed. |
+| [FINAL_SECURITY_VERIFICATION.md](FINAL_SECURITY_VERIFICATION.md) | Final verification report dated November 15, 2026 whose header verdict is 54 of 54 tests passed, with a phase dashboard that still marks git history cleanup as pending user action. |
+
+### Deployment
+
+| Guide | Description |
+| --- | --- |
+| [DEPLOYMENT_SECURITY_CHECKLIST.md](DEPLOYMENT_SECURITY_CHECKLIST.md) | Production deployment security checklist for Windows 10/11, Windows Server 2022, or a Linux container: environment variables, TLS, HSTS, response headers, the `myx_session` cookie, and a reverse proxy in front of the Node and FastAPI ports. |
+| [PRODUCTION_HTTPS_CONFIGURATION.md](PRODUCTION_HTTPS_CONFIGURATION.md) | Production HTTPS and cookie configuration: `Secure`, `HttpOnly`, `SameSite=Lax`, and `Path=/` on `myx_session`, Express `trust proxy`, HTTP-to-HTTPS 301 redirects, HSTS, and reverse-proxy templates for Nginx, Caddy, Cloudflare, and IIS. |
+| [PRODUCTION_DEPLOYMENT_CHECKLIST.md](PRODUCTION_DEPLOYMENT_CHECKLIST.md) | Go-live verification checklist marked ready for deployment, covering secrets, transport and cookies, session persistence, API authorization and SSRF checks, and post-deploy smoke tests. |
+
+### Status
+
+| Guide | Description |
+| --- | --- |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Status matrix of each module generated in Google AI Studio and what still needs live runtime execution in Google Antigravity. |
+
+### Other
+
+| Guide | Description |
+| --- | --- |
+| [ANTIGRAVITY_HANDOFF.md](ANTIGRAVITY_HANDOFF.md) | Handoff playbook for opening the export in Google Antigravity on Windows 10 or 11: verify the frontend build and tests, set up the Python backend and `backend/.env`, run pytest, and start FastAPI. |
+
 ## Installation
 
 From the repository root:
