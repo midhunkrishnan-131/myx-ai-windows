@@ -617,7 +617,7 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({ 
       audit_trail: [
         {
           id: `aud-${Date.now()}`,
-          actor_email: payload.assigned_analyst_email || 'midhun.krishnan@myx-security.io',
+          actor_email: payload.assigned_analyst_email || 'admin@example.com',
           action: 'MANUAL_FINDING_LOGGED',
           previous_value: null,
           new_value: payload.status,

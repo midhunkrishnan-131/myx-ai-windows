@@ -69,7 +69,7 @@ export const UserManagementPage: React.FC = () => {
                         updateOrgUserRole(
                           member.id,
                           e.target.value as UserRole,
-                          user?.email || 'midhun.krishnan@myx-security.io'
+                          user?.email || 'admin@example.com'
                         )
                       }
                       className="px-2.5 py-1 bg-[#080A0D] border border-[#29313B] rounded text-xs font-mono text-[#F5F7FA]"
@@ -94,7 +94,7 @@ export const UserManagementPage: React.FC = () => {
                       onClick={() =>
                         toggleOrgUserActive(
                           member.id,
-                          user?.email || 'midhun.krishnan@myx-security.io'
+                          user?.email || 'admin@example.com'
                         )
                       }
                     >

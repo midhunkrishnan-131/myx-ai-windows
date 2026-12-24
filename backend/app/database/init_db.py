@@ -48,7 +48,7 @@ def init_database_and_seeds():
             print(f"[MYX AI Database] Provisioned default organization: {org.name} ({org.slug})")
 
         # 3. Default Admin User (Secure Bootstrap - Never overwrite existing credentials)
-        admin_email = "midhun.krishnan@myx-security.io"
+        admin_email = "admin@example.com"
         admin_user = db.query(User).filter(User.email == admin_email).first()
         if not admin_user:
             import secrets

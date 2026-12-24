@@ -66,7 +66,7 @@ class ScanWebsiteRequest(BaseModel):
     targetUrl: Optional[str] = Field(None, description="Target website URL or domain name to inspect")
     target_url: Optional[str] = Field(None, description="Alternative snake_case target url")
     target: Optional[str] = Field(None, description="Alternative target URL")
-    actorEmail: Optional[str] = Field("midhun.krishnan@myx-security.io", description="Email of scanning operator")
+    actorEmail: Optional[str] = Field("admin@example.com", description="Email of scanning operator")
 
 
 class RunWebsiteRequest(BaseModel):
@@ -75,7 +75,7 @@ class RunWebsiteRequest(BaseModel):
     target_url: Optional[str] = Field(None, description="Alternative snake_case target url")
     target_value: Optional[str] = Field(None, description="Target value or domain")
     target: Optional[str] = Field(None, description="Target URL")
-    actorEmail: Optional[str] = Field("midhun.krishnan@myx-security.io", description="Email of scanning operator")
+    actorEmail: Optional[str] = Field("admin@example.com", description="Email of scanning operator")
 
 
 class NetworkScanRequest(BaseModel):
@@ -84,7 +84,7 @@ class NetworkScanRequest(BaseModel):
     target_id: Optional[str] = Field(None, description="Registered target ID")
     profile: Optional[str] = Field("WINDOWS_ENTERPRISE", description="Scan profile")
     customPorts: Optional[str] = Field(None, description="Optional custom comma-separated ports")
-    actorEmail: Optional[str] = Field("midhun.krishnan@myx-security.io", description="Operator email")
+    actorEmail: Optional[str] = Field("admin@example.com", description="Operator email")
 
 
 # Same bounded profiles the integrated server and the Network Assessment page use.
@@ -133,7 +133,7 @@ def network_scan_host(req: NetworkScanRequest) -> str:
 def execute_website_scan_core(
     target_url_input: str,
     target_id_option: Optional[str] = None,
-    actor_email: str = "midhun.krishnan@myx-security.io",
+    actor_email: str = "admin@example.com",
 ) -> Dict[str, Any]:
     target_url = (target_url_input or "").strip()
     if not target_url:
@@ -424,7 +424,7 @@ def execute_website_scan_core(
 @router.post("/scan-website")
 def scan_website_endpoint(req: ScanWebsiteRequest):
     candidate_url = (req.targetUrl or req.target_url or req.target or "").strip()
-    result = execute_website_scan_core(candidate_url, None, req.actorEmail or "midhun.krishnan@myx-security.io")
+    result = execute_website_scan_core(candidate_url, None, req.actorEmail or "admin@example.com")
     if result.get("error"):
         status_code = result.get("status", 400)
         return JSONResponse(status_code=status_code, content=result)
@@ -453,7 +453,7 @@ def run_website_endpoint(req: RunWebsiteRequest):
             }
         )
 
-    result = execute_website_scan_core(candidate_url, req.target_id, req.actorEmail or "midhun.krishnan@myx-security.io")
+    result = execute_website_scan_core(candidate_url, req.target_id, req.actorEmail or "admin@example.com")
     if result.get("error"):
         status_code = result.get("status", 400)
         return JSONResponse(status_code=status_code, content=result)
@@ -620,7 +620,7 @@ def execute_network_scan_core(
     host: str,
     ports_to_scan: List[int],
     target_id: Optional[str] = None,
-    actor_email: str = "midhun.krishnan@myx-security.io",
+    actor_email: str = "admin@example.com",
 ) -> Dict[str, Any]:
     cleaned_host = (host or "").strip()
     if not cleaned_host:
@@ -800,7 +800,7 @@ def execute_network_scan_core(
 def scan_network_endpoint(req: NetworkScanRequest):
     target = network_scan_host(req)
     ports = select_network_ports(req.profile, req.customPorts)
-    res = execute_network_scan_core(target, ports, req.target_id, req.actorEmail or "midhun.krishnan@myx-security.io")
+    res = execute_network_scan_core(target, ports, req.target_id, req.actorEmail or "admin@example.com")
     if res.get("error"):
         return JSONResponse(status_code=res.get("status", 400), content=res)
     return res
@@ -814,7 +814,7 @@ def run_network_endpoint(req: NetworkScanRequest):
         if t:
             target_host = t["target_value"]
     ports = select_network_ports(req.profile, req.customPorts)
-    res = execute_network_scan_core(target_host, ports, req.target_id, req.actorEmail or "midhun.krishnan@myx-security.io")
+    res = execute_network_scan_core(target_host, ports, req.target_id, req.actorEmail or "admin@example.com")
     if res.get("error"):
         return JSONResponse(status_code=res.get("status", 400), content=res)
     return res

@@ -400,7 +400,7 @@ export const NetworkAssessmentPage: React.FC = () => {
                     onClick={() => {
                       verifyTarget(
                         selectedTarget.id,
-                        user?.email || 'midhun.krishnan@myx-security.io'
+                        user?.email || 'admin@example.com'
                       );
                       setScanMessage(`Ownership verified for target ${selectedTarget.target_value}.`);
                     }}
@@ -537,7 +537,7 @@ export const NetworkAssessmentPage: React.FC = () => {
                         onClick={() =>
                           verifyTarget(
                             t.id,
-                            user?.email || 'midhun.krishnan@myx-security.io'
+                            user?.email || 'admin@example.com'
                           )
                         }
                         className="text-[#22C55E] hover:underline font-medium"
@@ -552,7 +552,7 @@ export const NetworkAssessmentPage: React.FC = () => {
                         onClick={() =>
                           deleteTarget(
                             t.id,
-                            user?.email || 'midhun.krishnan@myx-security.io'
+                            user?.email || 'admin@example.com'
                           )
                         }
                         className="text-[#F05252] hover:text-[#F5F7FA] p-1"
