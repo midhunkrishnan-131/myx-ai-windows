@@ -866,7 +866,6 @@ function collectLiveWindowsWifiNetworks(): WifiNetworkAuditEntry[] {
 
 // Authoritative in-memory backend state initialized with zero mock data (hydrated dynamically on live scans)
 const dbState = {
-  csrfToken: 'myx-csrf-live-token-2026-v24',
   settings: {
     themeMode: 'dark',
     labTargetsAllowed: true,
