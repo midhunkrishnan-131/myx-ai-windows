@@ -151,7 +151,7 @@ The integrated server reads the root `.env`, then fills gaps from `backend/.env`
 | --- | --- |
 | `APP_ENV`, `HOST`, `PORT` | Environment label and bind settings |
 | `DATABASE_URL` | Database URL. Unset uses SQLite under `backend/runtime/` |
-| `ENCRYPTION_MASTER_KEY` | Key for secrets at rest. Set your own before any shared deployment |
+| `ENCRYPTION_MASTER_KEY` | Required Fernet key for secrets at rest. FastAPI won't start without it (see `backend/.env.example`) |
 | `SESSION_COOKIE_NAME`, `SESSION_COOKIE_SECURE`, `SESSION_TTL_HOURS` | Session cookie settings |
 | `CSRF_SECRET_KEY` | CSRF secret |
 | `GEMINI_PRIMARY_MODEL`, `GEMINI_ADVANCED_MODEL`, `GEMINI_FAST_MODEL`, `GEMINI_EMBEDDING_MODEL` | Model names |
