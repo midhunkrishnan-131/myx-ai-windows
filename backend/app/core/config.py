@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     SESSION_COOKIE_NAME: str = "myx_session"
     SESSION_COOKIE_SECURE: bool = False
     SESSION_TTL_HOURS: int = 24
-    CSRF_SECRET_KEY: str = "dev-csrf-secret-change-in-production"
+    CSRF_SECRET_KEY: str = ""
 
     ALLOW_CONTROLLED_LAB_TARGETS: bool = False
     OUTBOUND_HTTP_TIMEOUT_SECONDS: int = 10
