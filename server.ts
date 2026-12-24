@@ -217,7 +217,7 @@ function bootstrapAdminAccountIfNeeded(): void {
     process.env.ADMIN_INITIAL_PASSWORD ||
     crypto.randomBytes(15).toString('base64url');
 
-  const adminEmail = process.env.ADMIN_BOOTSTRAP_EMAIL || 'midhun.krishnan@myx-security.io';
+  const adminEmail = process.env.ADMIN_BOOTSTRAP_EMAIL || 'admin@example.com';
 
   const defaultAdmin: StoredUserAccount = {
     id: `usr-admin-${crypto.randomBytes(6).toString('hex')}`,
@@ -922,7 +922,7 @@ function appendServerAuditLog(
   action: string,
   resourceType: string,
   resourceId: string,
-  actorEmail: string = 'midhun.krishnan@myx-security.io',
+  actorEmail: string = 'admin@example.com',
   actorRole: UserRole = 'ADMIN',
   metadata: Record<string, unknown> = {}
 ) {
@@ -1416,7 +1416,7 @@ async function startServer() {
   const executeWebsiteScanCore = async (
     targetUrlInput: string,
     targetIdOption?: string,
-    actorEmail: string = 'midhun.krishnan@myx-security.io'
+    actorEmail: string = 'admin@example.com'
   ) => {
     let targetUrl = (targetUrlInput || '').trim();
     if (!targetUrl) {
@@ -1882,8 +1882,8 @@ async function startServer() {
       assessment_date_window: `${new Date(startMs).toLocaleDateString()} to ${new Date().toLocaleDateString()}`,
       status: 'IN_REVIEW',
       current_version: 'v1.0',
-      created_by_email: actorEmail || 'midhun.krishnan@myx-security.io',
-      assigned_reviewer_email: 'midhun.krishnan@myx-security.io',
+      created_by_email: actorEmail || 'admin@example.com',
+      assigned_reviewer_email: 'admin@example.com',
       approved_by_email: null,
       approved_at: null,
       included_finding_codes: newFindings.map((f: any) => f.finding_code),
@@ -1894,7 +1894,7 @@ async function startServer() {
         {
           version_number: 'v1.0',
           created_at: new Date().toISOString(),
-          created_by_email: actorEmail || 'midhun.krishnan@myx-security.io',
+          created_by_email: actorEmail || 'admin@example.com',
           status: 'IN_REVIEW',
           is_ai_generated_draft: true,
           change_summary: `Automated live website assessment of ${targetUrl} completed with overall score of ${score}/100. Discovered ${newFindings.length} findings (${failed} failed, ${warnings} warnings, ${passed} passed).`,
@@ -2368,7 +2368,7 @@ sys.stdout.buffer.write(pdf)
     targetHostInput: string,
     profile: string = 'WINDOWS_ENTERPRISE',
     customPortsStr?: string,
-    actorEmail: string = 'midhun.krishnan@myx-security.io'
+    actorEmail: string = 'admin@example.com'
   ) => {
     let cleanHost = (targetHostInput || '').trim();
     cleanHost = cleanHost.replace(/^[a-zA-Z]+:\/\//, '');

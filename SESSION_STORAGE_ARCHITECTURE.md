@@ -75,7 +75,7 @@ If an attacker gains read access to the persistent session file or database dump
   "userId": "usr-admin-01",
   "user": {
     "id": "usr-admin-01",
-    "email": "midhun.krishnan@myx-security.io",
+    "email": "admin@example.com",
     "role": "ADMIN",
     "is_active": true
   },

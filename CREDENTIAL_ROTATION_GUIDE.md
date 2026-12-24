@@ -51,7 +51,7 @@ For locked or forgotten accounts, a single-use, time-limited token flow is imple
 
 1. **Request Reset Token:**
    - **Endpoint:** `POST /api/v1/auth/forgot-password`
-   - **Body:** `{"email": "midhun.krishnan@myx-security.io"}`
+   - **Body:** `{"email": "admin@example.com"}`
    - **Protection:** Rate-limited to 5 requests per 15 minutes. Returns generic success to prevent account enumeration.
 2. **Execute Password Reset:**
    - **Endpoint:** `POST /api/v1/auth/reset-password`

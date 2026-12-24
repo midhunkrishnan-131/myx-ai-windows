@@ -228,7 +228,7 @@ export const WebsiteAssessmentPage: React.FC = () => {
       environment: newEnv,
       verification_method: newMethod,
       attestation_notes: 'Attested ownership via Website Assessment registration workflow.',
-      actor_email: user?.email || 'midhun.krishnan@myx-security.io',
+      actor_email: user?.email || 'admin@example.com',
     });
 
     setSelectedTargetId(created.id);
@@ -468,7 +468,7 @@ export const WebsiteAssessmentPage: React.FC = () => {
                     size="sm"
                     icon={<ShieldCheck className="w-3.5 h-3.5 text-[#22C55E]" />}
                     onClick={() => {
-                      verifyTarget(selectedTarget.id, user?.email || 'midhun.krishnan@myx-security.io');
+                      verifyTarget(selectedTarget.id, user?.email || 'admin@example.com');
                       setScanMessage(`Ownership verified for ${selectedTarget.target_value}.`);
                     }}
                   >

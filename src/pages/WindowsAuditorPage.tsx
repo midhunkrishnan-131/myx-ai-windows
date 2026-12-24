@@ -60,7 +60,7 @@ export const WindowsAuditorPage: React.FC = () => {
       newHostname.trim(),
       newDisplayName.trim() || `${newHostname.trim()} Endpoint`,
       newEdition,
-      user?.email || 'midhun.krishnan@myx-security.io'
+      user?.email || 'admin@example.com'
     );
 
     setSelectedAgentId(enrolled.id);
@@ -391,7 +391,7 @@ export const WindowsAuditorPage: React.FC = () => {
         onCancel={() => setAgentToRevoke(null)}
         onConfirm={() => {
           if (agentToRevoke) {
-            revokeWindowsAgent(agentToRevoke, user?.email || 'midhun.krishnan@myx-security.io');
+            revokeWindowsAgent(agentToRevoke, user?.email || 'admin@example.com');
             setAgentToRevoke(null);
           }
         }}

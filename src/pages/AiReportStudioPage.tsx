@@ -50,7 +50,7 @@ export const AiReportStudioPage: React.FC = () => {
       scannerType,
       importFilename.trim(),
       248910,
-      user?.email || 'midhun.krishnan@myx-security.io'
+      user?.email || 'admin@example.com'
     );
     setImportMessage(
       `Validated & parsed ${rec.original_filename} via defusedxml (XXE/DTD blocked). Imported ${rec.findings_imported_count} findings with source IMPORT:${rec.scanner_type}.`
@@ -382,7 +382,7 @@ export const AiReportStudioPage: React.FC = () => {
         onCancel={() => setConfirmApproveOpen(false)}
         onConfirm={() => {
           if (activeReport) {
-            approveReport(activeReport.id, user?.email || 'midhun.krishnan@myx-security.io');
+            approveReport(activeReport.id, user?.email || 'admin@example.com');
           }
           setConfirmApproveOpen(false);
         }}

@@ -12,7 +12,7 @@ from app.auth.totp import (
 
 
 def test_totp_provisioning_and_replay_protection():
-    enrollment = generate_totp_enrollment_secret("midhun.krishnan@myx-security.io")
+    enrollment = generate_totp_enrollment_secret("admin@example.com")
     secret = enrollment["raw_base32_secret"]
     assert "otpauth://totp/" in enrollment["otpauth_uri"]
 

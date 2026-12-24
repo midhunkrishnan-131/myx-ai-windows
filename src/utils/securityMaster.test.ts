@@ -226,7 +226,7 @@ test('Security H-04: CORS Origin Allowlist Validation', () => {
 test('Security H-05: Server-Side Derived Audit Logging Metadata', () => {
   const sessionUser = {
     id: 'usr-admin-01',
-    email: 'midhun.krishnan@myx-security.io',
+    email: 'admin@example.com',
     role: 'ADMIN' as const,
   };
 
@@ -245,7 +245,7 @@ test('Security H-05: Server-Side Derived Audit Logging Metadata', () => {
     action: 'FINDING_STATUS_UPDATED',
   };
 
-  assert.equal(auditLog.actor_email, 'midhun.krishnan@myx-security.io');
+  assert.equal(auditLog.actor_email, 'admin@example.com');
   assert.equal(auditLog.actor_role, 'ADMIN');
   assert.notEqual(auditLog.actor_email, maliciousRequestBody.actorEmail);
 });

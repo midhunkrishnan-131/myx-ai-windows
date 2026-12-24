@@ -31,7 +31,7 @@ export const AccountSecurityPage: React.FC = () => {
   const handleStartTotpEnrollment = async () => {
     setTotpError(null);
     const res = await authService.initiateTotpSetup(
-      user?.email || 'midhun.krishnan@myx-security.io'
+      user?.email || 'admin@example.com'
     );
     setTotpSetupData(res.data);
     setRecoveryCodes(null);
