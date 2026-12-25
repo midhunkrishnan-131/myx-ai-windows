@@ -5,32 +5,59 @@
 
 **Discover. Detect. Defend.** Version 2.4.0-WIN, by Midhun Krishnan.
 
-MYX AI is a local security-assessment console for teams that already have permission to test their own websites, networks and Windows 10/11 machines. Analysts register authorized targets, run assessments, triage findings, ask an AI analyst for help and export reports.
+MYX AI is a defensive cybersecurity assessment platform for websites, networks, Wi-Fi and Windows 10/11 hosts. Analysts verify the targets they're allowed to test, run assessments, triage findings mapped to CWE, get help from an AI security analyst, and publish approved reports.
+
+> **Authorized testing only.** Scan only systems you own or have written permission to assess. Every target has to be verified before MYX AI will touch it.
 
 It has three parts:
 
-- **Console and integrated API**: a React app served by an Express server (`server.ts`) that also handles sign-in, sessions and the `/api/v1` routes.
-- **FastAPI service** (optional, `backend/`): header scoring, a hybrid-retrieval AI copilot and PDF reports.
-- **Windows agent** (`windows_agent/`): read-only collectors for system, security posture, network and Wi-Fi data on a Windows host.
-
-> Only test systems you own or are authorized to assess. Targets must be verified before they can be scanned.
+- **Security console and integrated API**: a React console served by an Express server (`server.ts`), which also runs auth, sessions and the `/api/v1` routes.
+- **FastAPI security service** (optional, `backend/`): header scoring, scanner report parsing, the AI copilot and PDF reports.
+- **Windows agent** (`windows_agent/`): read-only collectors for host security posture.
 
 ---
 
-## Features
+## What It Assesses
 
-- **Accounts and sessions**: register, log in, reset and rotate passwords. Passwords use scrypt on the integrated server, logins are rate limited, sessions are checked server side, and state-changing requests need a CSRF token.
-- **Roles**: `ADMIN` manages users, targets, settings and report approval. `SECURITY_ANALYST` runs assessments and uses the AI analyst. `VIEWER` reads dashboards and reports. Self-registration can't create an admin.
-- **Authorized targets**: verify a target by DNS TXT record, HTTP challenge or admin lab approval. An SSRF guard blocks loopback, cloud metadata, private addresses and non-HTTP schemes unless lab mode is on and an admin approved it.
-- **Website assessment**: scores nine HTTP controls (CSP, HSTS, clickjacking defense, cookie flags, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, server banner, HTTPS redirect) out of 100.
-- **Network assessment**: TCP checks against a registered host with a built-in port catalog and custom ports.
-- **Findings and reports**: status, assignment, comments and an audit trail. Run history and comparison, admin approval before publishing, and ReportLab PDFs from FastAPI.
-- **AI Security Analyst and Report Studio**: Gemini first, then a second Gemini key, then Groq as failover. The FastAPI copilot classifies intent, runs BM25 and hybrid retrieval with reranking, and keeps conversation memory.
-- **LinkGuard**: lexical URL checks, including punycode and homograph signals, with optional VirusTotal and Google Safe Browsing lookups.
-- **Wi-Fi Password Lab** (Windows): lists saved WLAN profiles with `netsh`, scores and generates passphrases offline, and exports a PDF with passwords redacted. Saved keys are never stored in the database.
-- **Windows agent**: read-only collectors for Windows 10 (20H2+) and Windows 11 (21H2+). There's no remote shell.
+| Area | What MYX AI checks |
+| --- | --- |
+| **Web application security** | Scores nine HTTP controls out of 100: CSP, HSTS, clickjacking defense, cookie `Secure`/`HttpOnly`/`SameSite` flags, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, server banner disclosure and HTTPS redirection |
+| **Network exposure** | TCP checks against a verified host using a built-in risky-port catalog (FTP, Telnet, unencrypted IMAP, WinRM over HTTP and more) plus custom ports |
+| **Windows host posture** | Read-only PowerShell collectors for Microsoft Defender status (`Get-MpComputerStatus`), firewall profiles, BitLocker volumes, listening TCP connections and system inventory |
+| **Wi-Fi security** | Saved WLAN profiles via `netsh`, flags open networks, deprecated WEP, WPA and TKIP, and WPS exposure, and scores passphrase strength offline |
+| **Phishing and malicious URLs** | LinkGuard checks URLs for lexical red flags, punycode and homograph tricks, with optional VirusTotal and Google Safe Browsing lookups |
+| **Scanner results** | Imports Burp XML, Nmap XML, Nessus (`.nessus`) and ZAP or Nikto JSON through a `defusedxml` parser with a 25 MB cap |
 
-### Still preview data
+Findings carry a severity and a CWE ID (for example CWE-319 cleartext transmission, CWE-1021 clickjacking, CWE-614 insecure cookies, CWE-200 information exposure). They move through status, assignment, comments and an audit trail, and reports need admin approval before they're marked ready to publish.
+
+---
+
+## AI Security Analyst
+
+- Explains findings, writes executive summaries and answers questions in the AI Security Analyst and AI Report Studio screens.
+- Uses Gemini first, then a second Gemini key, then Groq as failover.
+- The FastAPI copilot classifies intent, retrieves context with BM25 and hybrid retrieval, reranks it and keeps conversation memory. Retrieval works without an API key.
+- Scanner output and retrieved documents are wrapped as untrusted context before they reach the model, to defend against indirect prompt injection.
+
+---
+
+## Security Built Into the Platform
+
+A security tool has to be safe to run itself. These controls are in the code:
+
+- **Target authorization**: a target is verified by DNS TXT record, HTTP challenge or admin lab approval before any scan.
+- **SSRF and DNS rebinding guard**: outbound requests reject loopback, private ranges, cloud metadata addresses and non-HTTP schemes, and pin the resolved IP so DNS can't be swapped mid-request. Private lab targets need lab mode plus admin approval.
+- **Authentication**: scrypt password hashing on the integrated server and Argon2id helpers in FastAPI, strong password rules, rate-limited logins and server-side session checks.
+- **Sessions and CSRF**: `myx_session` cookie with `HttpOnly` and `SameSite=Lax`, a random per-session CSRF token checked in constant time on every state-changing request.
+- **Role-based access**: `ADMIN`, `SECURITY_ANALYST` and `VIEWER`. Self-registration can't create an admin, and the first admin gets a one-time generated password unless you set one.
+- **Secrets handling**: API keys stay server side. `ENCRYPTION_MASTER_KEY` is required and validated as a Fernet key at startup. Wi-Fi keys are read locally on demand and never saved, and Wi-Fi PDFs redact passwords.
+- **Read-only agent**: the Windows collectors only read. There's no remote shell.
+
+Audits and checklists for these controls are listed under [Documentation](#documentation).
+
+---
+
+## Still Preview Data
 
 These screens show sample data or are only partly wired up:
 
